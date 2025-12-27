@@ -1,0 +1,484 @@
+================================================================================
+                    PIZZA AI - COMPLETE TESTING DOCUMENTATION
+                           Step-by-Step Guide
+================================================================================
+
+AUTHOR: Ayesha
+DATE: December 2024
+PROJECT: Pizza AI - OpenAPI to MCP Server with AI Agents
+
+================================================================================
+                            TABLE OF CONTENTS
+================================================================================
+
+1. SYSTEM OVERVIEW
+2. WHAT YOU HAVE (No UI - Backend APIs Only)
+3. INITIAL SETUP (One-Time)
+4. DAILY TESTING PROCEDURE
+5. API ENDPOINTS TO TEST
+6. TESTING WORKFLOW
+7. TROUBLESHOOTING
+8. QUICK REFERENCE
+
+================================================================================
+                           1. SYSTEM OVERVIEW
+================================================================================
+
+This system has:
+- Backend REST API (FastAPI) - NO WEB UI
+- AI Agents (Python scripts)
+- MCP Server (Node.js)
+- Agent-to-Agent Communication
+
+What you DON'T have:
+- Web interface/UI
+- Frontend application
+- Browser-based interface
+
+You interact with the system through:
+1. API endpoints (HTTP requests)
+2. Python scripts (demo.py, quick_test.py)
+3. Command line/terminal
+
+================================================================================
+                   2. WHAT YOU HAVE (Backend APIs Only)
+================================================================================
+
+COMPONENTS:
+-----------
+1. Backend API Server (backend/pizza_api.py)
+   - REST API with 5 endpoints
+   - Runs on: http://localhost:8000
+   - No web UI, just JSON responses
+
+2. AI Agents (agents/)
+   - Pizza Ordering Agent
+   - Scheduling Agent
+   - Run via Python scripts
+
+3. MCP Server (mcp-server/server.js)
+   - Model Context Protocol server
+   - Connects agents to APIs
+
+4. Testing Scripts
+   - quick_test.py - Quick system check
+   - demo.py - Full workflow demonstration
+
+================================================================================
+                        3. INITIAL SETUP (One-Time)
+================================================================================
+
+STEP 1: Install Dependencies
+-----------------------------
+Open PowerShell/Command Prompt in project folder:
+
+    pip install -r requirements.txt
+    npm install
+
+Expected: All packages install successfully
+
+STEP 2: Create .env File
+-------------------------
+Create file named ".env" in project root with:
+
+    OPENAI_API_KEY=sk-your-actual-key-here
+    PIZZA_API_URL=http://localhost:8000
+    AGENT_MODEL=gpt-4
+
+Get OpenAI API key from: https://platform.openai.com/api-keys
+
+STEP 3: Verify Setup
+--------------------
+Run quick test:
+
+    python quick_test.py
+
+Expected output: [SUCCESS] ALL TESTS PASSED! (6/6)
+
+================================================================================
+                     4. DAILY TESTING PROCEDURE
+================================================================================
+
+EVERY TIME YOU WANT TO TEST THE SYSTEM:
+
+STEP 1: Start Backend API (Terminal 1)
+---------------------------------------
+Command:
+    python backend/pizza_api.py
+
+Expected Output:
+    INFO:     Uvicorn running on http://0.0.0.0:8000
+    INFO:     Application startup complete.
+
+IMPORTANT: Keep this terminal window OPEN and running!
+
+STEP 2: Verify Backend is Running
+----------------------------------
+Open web browser and go to:
+    http://localhost:8000/menu
+
+OR use PowerShell:
+    Invoke-WebRequest -Uri http://localhost:8000/menu
+
+Expected: JSON response with 5 pizza items
+
+STEP 3: Run Quick Test (Terminal 2 - NEW WINDOW)
+-------------------------------------------------
+Open a NEW terminal window (keep Terminal 1 running!)
+
+Command:
+    python quick_test.py
+
+Expected Output:
+    [PASS] - Backend API
+    [PASS] - OpenAI API
+    [PASS] - Ordering Agent
+    [PASS] - Scheduling Agent
+    [PASS] - A2A Communication
+    [PASS] - OpenAPI Converter
+    
+    [SUCCESS] ALL TESTS PASSED! (6/6)
+
+STEP 4: Run Full Demo (Terminal 2)
+----------------------------------
+Command:
+    python demo.py
+
+Expected Output:
+    [1] Initializing agents...
+    [OK] Agents initialized successfully
+    
+    [2] Processing pizza order...
+    [SUCCESS] Order successful!
+    Order ID: [some-uuid]
+    
+    [3] Waiting for scheduling agent...
+    [SUCCESS] Delivery scheduled
+    
+    [4] Checking scheduled deliveries...
+    [DELIVERY] Delivery scheduled
+    
+    [5] Checking order status...
+    Status: preparing
+    
+    [SUCCESS] Demo complete!
+
+================================================================================
+                      5. API ENDPOINTS TO TEST
+================================================================================
+
+BASE URL: http://localhost:8000
+
+ENDPOINT 1: Get Menu
+---------------------
+URL: http://localhost:8000/menu
+Method: GET
+Test in Browser: Yes (just open the URL)
+
+Expected Response:
+    {
+      "items": [
+        {
+          "id": 1,
+          "name": "Margherita",
+          "price": 12.99,
+          ...
+        },
+        ... (5 pizzas total)
+      ]
+    }
+
+ENDPOINT 2: Get Pizza Details
+------------------------------
+URL: http://localhost:8000/menu/1
+Method: GET
+Test in Browser: http://localhost:8000/menu/1
+
+Expected Response:
+    {
+      "id": 1,
+      "name": "Margherita",
+      "description": "...",
+      "price": 12.99,
+      "size": "medium",
+      "ingredients": [...]
+    }
+
+ENDPOINT 3: Place Order
+-----------------------
+URL: http://localhost:8000/orders
+Method: POST
+Test in Browser: No (requires POST request)
+
+Test with PowerShell:
+    $body = @{
+        pizza_id = 1
+        size = "large"
+        quantity = 1
+        customer_name = "Test User"
+        delivery_address = "123 Test St"
+    } | ConvertTo-Json
+    
+    Invoke-WebRequest -Uri http://localhost:8000/orders `
+        -Method POST `
+        -ContentType "application/json" `
+        -Body $body
+
+Expected Response:
+    {
+      "order_id": "uuid-here",
+      "pizza_name": "Margherita",
+      "size": "large",
+      "total_price": 16.89,
+      "status": "pending",
+      "estimated_preparation_time": 25
+    }
+
+ENDPOINT 4: Get Order Details
+-------------------------------
+URL: http://localhost:8000/orders/{order_id}
+Method: GET
+Test: Replace {order_id} with actual order ID from step 3
+
+Example:
+    http://localhost:8000/orders/0648c1c1-220a-4e9c-a8f5-a3f70eb59ee2
+
+Expected Response:
+    {
+      "order_id": "...",
+      "pizza_name": "Margherita",
+      "status": "pending",
+      ...
+    }
+
+ENDPOINT 5: Get Order Status
+-----------------------------
+URL: http://localhost:8000/orders/{order_id}/status
+Method: GET
+Test: Replace {order_id} with actual order ID
+
+Expected Response:
+    {
+      "order_id": "...",
+      "status": "pending",
+      "estimated_time": 25
+    }
+
+================================================================================
+                        6. TESTING WORKFLOW
+================================================================================
+
+COMPLETE TESTING SEQUENCE:
+---------------------------
+
+1. START BACKEND (Terminal 1)
+   Command: python backend/pizza_api.py
+   Wait for: "Uvicorn running on http://0.0.0.0:8000"
+   Status: KEEP RUNNING
+
+2. TEST BACKEND IN BROWSER
+   Open: http://localhost:8000/menu
+   Verify: See JSON with 5 pizzas
+   Status: Backend is working
+
+3. RUN QUICK TEST (Terminal 2 - NEW)
+   Command: python quick_test.py
+   Verify: All 6 tests pass
+   Status: System is ready
+
+4. TEST API ENDPOINTS (Browser or PowerShell)
+   a. GET /menu - Should show 5 pizzas
+   b. GET /menu/1 - Should show Margherita details
+   c. POST /orders - Should create order and return order_id
+   d. GET /orders/{order_id} - Should show order details
+   e. GET /orders/{order_id}/status - Should show status
+
+5. RUN FULL DEMO (Terminal 2)
+   Command: python demo.py
+   Verify: Complete workflow executes
+   Status: All agents working
+
+VERIFICATION CHECKLIST:
+-----------------------
+[ ] Backend starts without errors
+[ ] http://localhost:8000/menu shows JSON
+[ ] quick_test.py shows all tests passing
+[ ] Can place order via API
+[ ] Can retrieve order details
+[ ] demo.py completes successfully
+[ ] Agents communicate with each other
+
+================================================================================
+                          7. TROUBLESHOOTING
+================================================================================
+
+PROBLEM: Backend won't start
+-----------------------------
+Error: "Address already in use" or "Port 8000 in use"
+Solution:
+    1. Find process using port 8000:
+       netstat -ano | findstr :8000
+    2. Kill the process or change port in .env file
+    3. Restart backend
+
+PROBLEM: "Module not found" errors
+------------------------------------
+Error: ImportError or ModuleNotFoundError
+Solution:
+    pip install -r requirements.txt
+    npm install
+
+PROBLEM: "OPENAI_API_KEY not set"
+----------------------------------
+Error: Environment variable not found
+Solution:
+    1. Check .env file exists in project root
+    2. Verify format: OPENAI_API_KEY=sk-...
+    3. Restart terminal after creating .env
+
+PROBLEM: API returns 404 or connection refused
+---------------------------------------------
+Error: Cannot connect to http://localhost:8000
+Solution:
+    1. Verify backend is running (Terminal 1)
+    2. Check URL is correct: http://localhost:8000
+    3. Try: http://127.0.0.1:8000/menu
+
+PROBLEM: Tests fail but backend works
+-------------------------------------
+Error: quick_test.py shows failures
+Solution:
+    1. Check .env file has correct API key
+    2. Verify OpenAI API key is valid
+    3. Make sure backend is running before tests
+
+PROBLEM: Demo fails at agent initialization
+--------------------------------------------
+Error: "OPENAI_API_KEY environment variable is required"
+Solution:
+    1. Add load_dotenv() to script (already in demo.py)
+    2. Verify .env file format
+    3. Restart terminal
+
+================================================================================
+                         8. QUICK REFERENCE
+================================================================================
+
+ESSENTIAL COMMANDS:
+-------------------
+
+# Start backend (Terminal 1)
+python backend/pizza_api.py
+
+# Quick test (Terminal 2)
+python quick_test.py
+
+# Full demo (Terminal 2)
+python demo.py
+
+# Test menu in browser
+http://localhost:8000/menu
+
+# Test specific pizza
+http://localhost:8000/menu/1
+
+FILE STRUCTURE:
+---------------
+PizzaAi/
+├── backend/
+│   └── pizza_api.py          ← START THIS FIRST
+├── agents/
+│   ├── pizza_ordering_agent.py
+│   └── scheduling_agent.py
+├── demo.py                   ← RUN THIS FOR FULL DEMO
+├── quick_test.py             ← RUN THIS TO TEST
+└── .env                      ← MUST HAVE THIS FILE
+
+TESTING ORDER:
+--------------
+1. python backend/pizza_api.py     (Terminal 1 - keep running)
+2. Open browser: http://localhost:8000/menu
+3. python quick_test.py           (Terminal 2)
+4. python demo.py                 (Terminal 2)
+
+API ENDPOINTS SUMMARY:
+----------------------
+GET  /menu                    - List all pizzas
+GET  /menu/{id}                - Get pizza details
+POST /orders                   - Place order
+GET  /orders/{id}              - Get order details
+GET  /orders/{id}/status       - Get order status
+
+EXPECTED RESULTS:
+----------------
+✅ Backend: Shows "Uvicorn running on http://0.0.0.0:8000"
+✅ Browser: JSON response with pizza data
+✅ Quick Test: All 6 tests pass
+✅ Demo: Complete workflow with order placement
+
+================================================================================
+                            IMPORTANT NOTES
+================================================================================
+
+1. NO WEB UI EXISTS
+   - This system only has backend APIs
+   - You test via browser (JSON responses) or scripts
+   - No graphical interface to open
+
+2. TWO TERMINALS NEEDED
+   - Terminal 1: Backend API (keep running)
+   - Terminal 2: Run tests/demos
+
+3. BACKEND MUST BE RUNNING
+   - Always start backend first
+   - Keep it running while testing
+   - Tests will fail if backend is not running
+
+4. .env FILE REQUIRED
+   - Must have OpenAI API key
+   - File must be in project root
+   - Format: OPENAI_API_KEY=sk-...
+
+5. TESTING SEQUENCE
+   - Always test in this order:
+     a. Start backend
+     b. Verify in browser
+     c. Run quick_test.py
+     d. Run demo.py
+
+================================================================================
+                          TESTING CHECKLIST
+================================================================================
+
+BEFORE TESTING:
+[ ] Dependencies installed (pip install, npm install)
+[ ] .env file created with API key
+[ ] Backend can start without errors
+
+DURING TESTING:
+[ ] Backend running in Terminal 1
+[ ] Browser can access http://localhost:8000/menu
+[ ] quick_test.py shows all tests passing
+[ ] demo.py completes successfully
+[ ] Can place order via API
+[ ] Can retrieve order details
+
+AFTER TESTING:
+[ ] All components working
+[ ] No error messages
+[ ] System ready for use
+
+================================================================================
+                            END OF DOCUMENT
+================================================================================
+
+For questions or issues, refer to:
+- README.md - Main documentation
+- TESTING_GUIDE.md - Detailed testing instructions
+- QUICKSTART.md - Quick start guide
+
+Last Updated: December 2024
+Version: 1.0
+
+================================================================================
+
